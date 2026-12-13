@@ -17,7 +17,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
         if urlparse(self.path).path == '/':
             self.send_response(302)
-            self.send_header('Location', '/Webtool.html')
+            self.send_header('Location', '/index.html')
             self.end_headers()
             return
         return super().do_GET()
@@ -59,12 +59,12 @@ if port_value:
     port = int(port_value)
 else:
     port = find_available_port()
-url = f"http://127.0.0.1:{port}/Webtool.html"
+url = f"http://127.0.0.1:{port}/index.html"
 
 # Create the actual server
 socketserver.TCPServer.allow_reuse_address = True
 httpd = socketserver.ThreadingTCPServer(("0.0.0.0", port), Handler)
-print(f"Serving Motion Toolkit page at {url}")
+print(f"Serving Motion by Akshash at {url}")
 webbrowser.open_new_tab(url)
 
 try:

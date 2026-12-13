@@ -5,10 +5,11 @@
 		{ "source": "/Webtool", "destination": "/Webtool.html" },
 		{ "source": "/webtool.html", "destination": "/Webtool.html" },
 		{ "source": "/WEBTOOL.html", "destination": "/Webtool.html" },
-		{ "source": "/home", "destination": "/Webtool.html" },
-		{ "source": "/work", "destination": "/Work.html" },
-		{ "source": "/Work", "destination": "/Work.html" },
-		{ "source": "/work.html", "destination": "/Work.html" },
-		{ "source": "/WORK.html", "destination": "/Work.html" }
+		{ "source": "/home", "destination": "/index.html" },
+		{ "source": "/work", "destination": "/index.html" },
+		{ "source": "/Work", "destination": "/index.html" },
+		{ "source": "/Work.html", "destination": "/index.html" },
+		{ "source": "/work.html", "destination": "/index.html" },
+		{ "source": "/WORK.html", "destination": "/index.html" }
 	]
 }

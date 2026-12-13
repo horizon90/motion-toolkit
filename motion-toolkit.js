@@ -491,6 +491,7 @@ function createSvgUploadControl(scene, player, path, status) {
 			applySvgWidth(800 + offset).then(
 				() => {
 					status.removeAttribute('aria-invalid')
+					status.dataset.state = 'success'
 					status.textContent = 'SVG resized'
 				},
 				reportSvgUpdateError,
@@ -562,6 +563,7 @@ function createSvgUploadControl(scene, player, path, status) {
 
 	function reportSvgUpdateError(error) {
 		console.error('[Motion Toolkit] SVG resize failed:', error)
+		delete status.dataset.state
 		status.setAttribute('aria-invalid', 'true')
 		status.textContent =
 			error instanceof Error ? error.message : 'Unable to resize this SVG.'
@@ -587,6 +589,7 @@ function createSvgUploadControl(scene, player, path, status) {
 			originalSvgText = svgText
 			await applySvgWidth(800)
 			status.removeAttribute('aria-invalid')
+			status.dataset.state = 'success'
 			status.textContent = 'SVG uploaded'
 			input.value = ''
 		} catch (error) {
