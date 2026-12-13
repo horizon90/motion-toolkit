@@ -161,20 +161,9 @@ a {
 .brand__mark--steps {
 	top: 54.1%;
 	left: 3.8%;
+	display: block;
 	width: 14.6%;
 	height: 36.7%;
-}
-
-.brand__mark--steps span {
-	position: absolute;
-	width: 50%;
-	height: 50%;
-	background: var(--brand-mark);
-}
-
-.brand__mark--steps span:last-child {
-	top: 50%;
-	left: 50%;
 }
 
 .site-nav {

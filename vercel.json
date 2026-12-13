@@ -1,15 +1,18 @@
 {
 	"$schema": "https://openapi.vercel.sh/vercel.json",
+	"redirects": [
+		{ "source": "/index.html", "destination": "/", "statusCode": 301 }
+	],
 	"rewrites": [
 		{ "source": "/webtool", "destination": "/Webtool.html" },
 		{ "source": "/Webtool", "destination": "/Webtool.html" },
 		{ "source": "/webtool.html", "destination": "/Webtool.html" },
 		{ "source": "/WEBTOOL.html", "destination": "/Webtool.html" },
-		{ "source": "/home", "destination": "/index.html" },
-		{ "source": "/work", "destination": "/index.html" },
-		{ "source": "/Work", "destination": "/index.html" },
-		{ "source": "/Work.html", "destination": "/index.html" },
-		{ "source": "/work.html", "destination": "/index.html" },
-		{ "source": "/WORK.html", "destination": "/index.html" }
+		{ "source": "/home", "destination": "/" },
+		{ "source": "/work", "destination": "/" },
+		{ "source": "/Work", "destination": "/" },
+		{ "source": "/Work.html", "destination": "/" },
+		{ "source": "/work.html", "destination": "/" },
+		{ "source": "/WORK.html", "destination": "/" }
 	]
 }

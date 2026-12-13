@@ -15,9 +15,11 @@ class Handler(http.server.SimpleHTTPRequestHandler):
     def do_GET(self):
         from urllib.parse import urlparse
 
-        if urlparse(self.path).path == '/':
-            self.send_response(302)
-            self.send_header('Location', '/index.html')
+        request = urlparse(self.path)
+        if request.path == '/index.html':
+            location = '/' + (f'?{request.query}' if request.query else '')
+            self.send_response(301)
+            self.send_header('Location', location)
             self.end_headers()
             return
         return super().do_GET()
@@ -59,7 +61,7 @@ if port_value:
     port = int(port_value)
 else:
     port = find_available_port()
-url = f"http://127.0.0.1:{port}/index.html"
+url = f"http://127.0.0.1:{port}/"
 
 # Create the actual server
 socketserver.TCPServer.allow_reuse_address = True
