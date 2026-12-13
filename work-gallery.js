@@ -1,113 +1,113 @@
-const videos = document.querySelectorAll('.work-gallery__item video');
-const supportsHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+const supportsHover = window.matchMedia(
+	'(hover: hover) and (pointer: fine)',
+).matches;
 
-const templateLinks = document.querySelectorAll('.work-gallery__template-link');
-for (const templateLink of templateLinks) {
-	templateLink.addEventListener('click', (event) => {
-		event.preventDefault();
-		if (templateLink.dataset.downloadPending === 'true') return;
+function initTemplateLinks() {
+	for (const link of document.querySelectorAll('.work-gallery__template-link')) {
+		link.addEventListener('click', (event) => {
+			event.preventDefault();
+			if (link.dataset.downloadPending === 'true') return;
 
-		templateLink.dataset.downloadPending = 'true';
-		templateLink.setAttribute('aria-disabled', 'true');
+			link.dataset.downloadPending = 'true';
+			link.setAttribute('aria-disabled', 'true');
 
-		const apolloForm = templateLink.dataset.apolloForm;
-		if (apolloForm) {
-			window.open(apolloForm, '_blank', 'noopener,noreferrer');
-		}
-
-		const label = templateLink.querySelector('strong');
-		const originalLabel = label?.innerHTML;
-		let remainingSeconds = 5;
-		if (label) label.textContent = `Continuing in ${remainingSeconds}s...`;
-
-		const countdown = window.setInterval(() => {
-			remainingSeconds -= 1;
-			if (remainingSeconds > 0) {
-				if (label) label.textContent = `Continuing in ${remainingSeconds}s...`;
-				return;
+			if (link.dataset.apolloForm) {
+				window.open(link.dataset.apolloForm, '_blank', 'noopener,noreferrer');
 			}
 
-			window.clearInterval(countdown);
-			if (label && originalLabel) label.innerHTML = originalLabel;
-			templateLink.removeAttribute('aria-disabled');
-			templateLink.dataset.downloadPending = 'false';
-			window.location.assign(templateLink.href);
-		}, 1000);
+			const label = link.querySelector('strong');
+			const originalLabel = label?.innerHTML;
+			let remainingSeconds = 5;
+			const updateLabel = () => {
+				if (label) label.textContent = `Continuing in ${remainingSeconds}s...`;
+			};
+			updateLabel();
+
+			const countdown = window.setInterval(() => {
+				remainingSeconds -= 1;
+				if (remainingSeconds > 0) {
+					updateLabel();
+					return;
+				}
+
+				window.clearInterval(countdown);
+				if (label && originalLabel) label.innerHTML = originalLabel;
+				link.removeAttribute('aria-disabled');
+				link.dataset.downloadPending = 'false';
+				window.location.assign(link.href);
+			}, 1000);
+		});
+	}
+}
+
+function playVideo(video) {
+	const playback = video.play();
+	playback?.catch((error) => {
+		if (error.name !== 'NotAllowedError' && error.name !== 'AbortError') {
+			console.error('Unable to play gallery video.', error);
+		}
 	});
 }
 
-for (const video of videos) {
+function pauseVideo(video) {
+	video.pause();
+	video.currentTime = 0;
+}
+
+function initVideo(video) {
 	const figure = video.closest('.work-gallery__item');
-	const fullscreenButton = figure.querySelector('.work-gallery__fullscreen');
+	const fullscreenButton = figure?.querySelector(
+		'.work-gallery__fullscreen',
+	);
 
 	video.addEventListener('loadedmetadata', () => {
 		video.style.aspectRatio = `${video.videoWidth} / ${video.videoHeight}`;
 	});
 
-	const playVideo = () => {
-		const playback = video.play();
-		if (playback) {
-			playback.catch((error) => {
-				if (error.name !== 'NotAllowedError' && error.name !== 'AbortError') {
-					console.error('Unable to play gallery video.', error);
-				}
-			});
-		}
-	};
-
-	const pauseVideo = () => {
-		video.pause();
-		video.currentTime = 0;
-	};
-
-	if (supportsHover) {
-		figure.addEventListener('mouseenter', playVideo);
-		figure.addEventListener('mouseleave', pauseVideo);
+	if (supportsHover && figure) {
+		figure.addEventListener('mouseenter', () => playVideo(video));
+		figure.addEventListener('mouseleave', () => pauseVideo(video));
 	} else {
 		video.addEventListener('click', () => {
-			if (video.paused) {
-				playVideo();
-			} else {
-				pauseVideo();
-			}
+			video.paused ? playVideo(video) : pauseVideo(video);
 		});
 		video.addEventListener('keydown', (event) => {
-			if (event.code === 'Space' || event.code === 'Enter') {
-				event.preventDefault();
-				if (video.paused) {
-					playVideo();
-				} else {
-					pauseVideo();
-				}
-			}
+			if (event.code !== 'Space' && event.code !== 'Enter') return;
+			event.preventDefault();
+			video.paused ? playVideo(video) : pauseVideo(video);
 		});
 	}
 
-	fullscreenButton.addEventListener('click', () => {
-		if (video.requestFullscreen) {
-			video.requestFullscreen().catch((error) => {
-				console.error('Unable to open gallery video in full screen.', error);
+	bindFullscreen(fullscreenButton, video, 'video');
+}
+
+function bindFullscreen(button, media, kind) {
+	if (!button) return;
+
+	button.addEventListener('click', () => {
+		if (media.requestFullscreen) {
+			media.requestFullscreen().catch((error) => {
+				console.error(`Unable to open gallery ${kind} in full screen.`, error);
 			});
-		} else if (video.webkitEnterFullscreen) {
-			video.webkitEnterFullscreen();
+		} else if (kind === 'video' && media.webkitEnterFullscreen) {
+			media.webkitEnterFullscreen();
 		}
 	});
 }
 
-const images = document.querySelectorAll('.work-gallery__item img');
-
-for (const image of images) {
-	const fullscreenButton = image
-		.closest('.work-gallery__item')
-		.querySelector('.work-gallery__fullscreen');
-
-	if (fullscreenButton) {
-		fullscreenButton.addEventListener('click', () => {
-			if (image.requestFullscreen) {
-				image.requestFullscreen().catch((error) => {
-					console.error('Unable to open gallery image in full screen.', error);
-				});
-			}
-		});
+function initGallery() {
+	initTemplateLinks();
+	for (const video of document.querySelectorAll(
+		'.work-gallery__item video',
+	)) {
+		initVideo(video);
+	}
+	for (const image of document.querySelectorAll('.work-gallery__item img')) {
+		const button = image
+			.closest('.work-gallery__item')
+			?.querySelector('.work-gallery__fullscreen');
+		bindFullscreen(button, image, 'image');
 	}
 }
+
+initGallery();
